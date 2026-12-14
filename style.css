@@ -1,0 +1,944 @@
+:root {
+    --bg-dark: #0f211a;
+    --pine-green: #1e4637;
+    --pine-dark: #153328;
+    --berry-red: #a32c33;
+    --berry-dark: #7d1f25;
+    --gold: #f5d076;
+    --gold-trim: #c89b44;
+    --paper-ivory: #fdf8ef;
+    --paper-warm: #f6eedf;
+    --ink-brown: #2c221e;
+    --ink-muted: #685951;
+    --cream: #fcf8f0;
+    --text-muted: #d2dcd6;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Lora', Georgia, serif;
+    background: radial-gradient(circle at top, #1b3b2f 0%, var(--bg-dark) 78%);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ================= FULL-SCREEN BLURRED BACKGROUND ================= */
+.hero-bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+
+.hero-bg-layer.dimmed {
+    opacity: 0.55;
+}
+
+.hero-bg-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(8px) brightness(0.78);
+    transform: scale(1.06);
+}
+
+.hero-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center,
+            rgba(15, 33, 26, 0.32) 0%,
+            rgba(15, 33, 26, 0.68) 100%);
+}
+
+/* ================= SNOWFALL CANVAS ================= */
+#snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* ================= TOP-RIGHT MUSIC CONTROLLER ================= */
+.music-widget {
+    position: fixed;
+    top: 20px;
+    right: 22px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 15px;
+    background: var(--paper-ivory);
+    color: var(--ink-brown);
+    border: 2px solid var(--gold-trim);
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    transition: transform 0.25s ease;
+}
+
+.music-widget:hover {
+    transform: translateY(-2px);
+}
+
+.music-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    color: var(--ink-brown);
+    font-family: 'Lora', serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.music-label {
+    color: var(--berry-red);
+}
+
+.music-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 13px;
+    width: 12px;
+}
+
+.music-bars i {
+    display: block;
+    width: 2.5px;
+    height: 4px;
+    background: var(--pine-green);
+    border-radius: 2px;
+}
+
+.music-widget.playing .music-bars i:nth-child(1) {
+    animation: eqBar 0.7s ease-in-out infinite alternate;
+}
+
+.music-widget.playing .music-bars i:nth-child(2) {
+    animation: eqBar 0.5s ease-in-out infinite alternate 0.2s;
+}
+
+.music-widget.playing .music-bars i:nth-child(3) {
+    animation: eqBar 0.8s ease-in-out infinite alternate 0.35s;
+}
+
+.volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 60px;
+    height: 4px;
+    background: rgba(44, 34, 30, 0.2);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--berry-red);
+    cursor: pointer;
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: var(--berry-red);
+    cursor: pointer;
+}
+
+/* ================= PAGE TRANSITIONS ================= */
+.page {
+    position: relative;
+    z-index: 3;
+    min-height: 100vh;
+    padding: 5.2rem 1.4rem 2.5rem;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.page.active {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ================= PAGE 1: WELCOME ================= */
+#page-welcome {
+    text-align: center;
+}
+
+.ambient-glow {
+    position: absolute;
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, rgba(245, 208, 118, 0.16) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: pulseGlow 5s ease-in-out infinite alternate;
+}
+
+.welcome-card {
+    position: relative;
+    max-width: 720px;
+    padding: 2rem;
+}
+
+.eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+}
+
+.hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.4rem, 9vw, 6.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--cream);
+    text-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 0 40px rgba(245, 208, 118, 0.25);
+    margin-bottom: 1.2rem;
+    animation: floatTitle 4s ease-in-out infinite;
+}
+
+.hero-subtitle {
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.65;
+}
+
+.btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.95rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-family: 'Lora', serif;
+    color: #1c1815;
+    background: linear-gradient(135deg, #fbe29d 0%, #e6b856 100%);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(230, 184, 86, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-gold:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 14px 36px rgba(230, 184, 86, 0.5);
+}
+
+/* ================= HANDMADE CHRISTMAS PAPER FLASHCARDS ================= */
+.christmas-card {
+    width: 100%;
+    max-width: 560px;
+    background-color: var(--paper-ivory);
+    background-image:
+        radial-gradient(rgba(185, 152, 108, 0.14) 1px, transparent 0),
+        linear-gradient(180deg, #fffdf9 0%, var(--paper-warm) 100%);
+    background-size: 18px 18px, 100% 100%;
+    color: var(--ink-brown);
+    padding: 12px;
+    border-radius: 18px;
+    border: 1px solid #e2d3ba;
+    box-shadow:
+        0 2px 0 #e6d8c3,
+        0 6px 0 #d5c3a7,
+        0 22px 45px rgba(0, 0, 0, 0.45);
+    animation: cardDeal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.3s ease;
+}
+
+.tilt-left {
+    transform: rotate(-0.8deg);
+}
+
+.tilt-right {
+    transform: rotate(0.75deg);
+}
+
+.christmas-card:hover {
+    transform: rotate(0deg);
+}
+
+.card-inner-stitch {
+    border: 1.5px dashed var(--gold-trim);
+    border-radius: 12px;
+    padding: clamp(1.8rem, 4.5vw, 2.7rem);
+    position: relative;
+}
+
+.center-card {
+    text-align: center;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.card-corner-holly {
+    font-size: 1.7rem;
+    margin-bottom: 0.4rem;
+}
+
+.card-tag {
+    display: inline-block;
+    font-family: 'Caveat', cursive;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--berry-red);
+    margin-bottom: 0.5rem;
+}
+
+.card-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.55rem, 3.8vw, 2.1rem);
+    line-height: 1.32;
+    color: var(--ink-brown);
+    margin-bottom: 0.9rem;
+}
+
+.card-subtext {
+    color: var(--ink-muted);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.choice-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.9rem;
+    margin-top: 1.4rem;
+}
+
+.sad-face {
+    font-size: 4.2rem;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+    animation: wobbleSad 1.6s ease-in-out infinite;
+}
+
+/* ================= TACTILE HOLIDAY BUTTONS ================= */
+.btn-festive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.85rem 2rem;
+    font-family: 'Lora', serif;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: #fffdf9;
+    background: linear-gradient(180deg, var(--berry-red) 0%, var(--berry-dark) 100%);
+    border: 1.5px solid #69171c;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #591216, 0 8px 18px rgba(125, 31, 37, 0.28);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-festive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #591216, 0 12px 22px rgba(125, 31, 37, 0.35);
+}
+
+.btn-festive:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #591216;
+}
+
+.btn-paper {
+    padding: 0.85rem 1.9rem;
+    font-family: 'Lora', serif;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--ink-brown);
+    background: #f4ead8;
+    border: 1.5px solid #cbb99d;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #cbb99d;
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.btn-paper:hover {
+    background: #ece0ca;
+    transform: translateY(-2px);
+}
+
+.btn-paper:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #cbb99d;
+}
+
+/* ================= QUIZ FLASHCARD ELEMENTS ================= */
+.quiz-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.35rem;
+    border-bottom: 1px solid rgba(44, 34, 30, 0.12);
+}
+
+.question-badge {
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--pine-green);
+}
+
+.progress-ornaments {
+    display: flex;
+    gap: 6px;
+}
+
+.ornament {
+    font-size: 1.05rem;
+    color: #d6c7b2;
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.ornament.active {
+    color: var(--berry-red);
+    transform: scale(1.22);
+}
+
+.ornament.done {
+    color: var(--gold-trim);
+}
+
+.quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.35rem, 3.2vw, 1.8rem);
+    line-height: 1.38;
+    color: var(--ink-brown);
+    margin-bottom: 1.6rem;
+}
+
+.options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.option-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.9rem 1.15rem;
+    font-family: 'Lora', serif;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink-brown);
+    background: #ffffff;
+    border: 1.5px solid #dfd1bc;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 #e3d6c3;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.option-btn:hover:not(:disabled) {
+    background: #fff9ee;
+    border-color: var(--gold-trim);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 #d4be96;
+}
+
+.option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f5ebd8;
+    border: 1px solid #d8c4a3;
+    color: var(--berry-red);
+    font-weight: 700;
+    font-size: 0.88rem;
+    flex-shrink: 0;
+}
+
+.option-btn.wrong {
+    background: #fff1f1;
+    border-color: var(--berry-red);
+    box-shadow: 0 3px 0 #d98287;
+    animation: shake 0.4s ease;
+}
+
+.option-btn.wrong .option-letter {
+    background: var(--berry-red);
+    border-color: var(--berry-red);
+    color: #ffffff;
+}
+
+.option-btn.correct {
+    background: #eef8f2;
+    border-color: var(--pine-green);
+    box-shadow: 0 3px 0 #8ab8a3;
+}
+
+.option-btn.correct .option-letter {
+    background: var(--pine-green);
+    border-color: var(--pine-green);
+    color: #ffffff;
+}
+
+.quiz-feedback {
+    min-height: 1.5rem;
+    margin-top: 1.15rem;
+    font-family: 'Caveat', cursive;
+    font-size: 1.45rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.quiz-feedback.error {
+    color: var(--berry-red);
+}
+
+.quiz-feedback.success {
+    color: var(--pine-green);
+}
+
+/* ================= COMPLETED RIBBON WITH GOLD WHOOSH SLICE ================= */
+.completed-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1.7rem;
+    margin-bottom: 1.1rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--pine-green) 0%, var(--pine-dark) 100%);
+    border: 1.5px solid var(--gold-trim);
+    box-shadow: 0 6px 16px rgba(21, 51, 40, 0.25);
+    overflow: hidden;
+}
+
+.completed-pill span {
+    position: relative;
+    z-index: 2;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.gold-slice-sheen::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -65%;
+    width: 45%;
+    height: 200%;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 244, 204, 0.25) 35%,
+            rgba(245, 208, 118, 0.9) 50%,
+            rgba(255, 244, 204, 0.25) 65%,
+            transparent 100%);
+    transform: skewX(-28deg);
+    animation: goldWhoosh 2.6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+    pointer-events: none;
+}
+
+.final-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    color: var(--ink-brown);
+    margin: 0.35rem 0 0.7rem;
+}
+
+/* ================= HANDWRITTEN CHRISTMAS POSTCARD LETTER ================= */
+.letter-card {
+    max-width: 610px;
+}
+
+.postcard-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.2rem;
+}
+
+.postmark {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--ink-muted);
+    border: 1.5px solid rgba(104, 89, 81, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
+    transform: rotate(-3deg);
+}
+
+.stamp-box {
+    width: 54px;
+    height: 64px;
+    background: #fffdf9;
+    border: 2px dotted var(--berry-red);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    transform: rotate(2.5deg);
+}
+
+.stamp-box span {
+    font-size: 1.45rem;
+    line-height: 1;
+}
+
+.stamp-box small {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--berry-red);
+    margin-top: 3px;
+}
+
+.letter-salutation {
+    font-family: 'Caveat', cursive;
+    font-size: 2rem;
+    color: var(--berry-red);
+    margin-bottom: 0.6rem;
+}
+
+.note-body {
+    font-family: 'Lora', Georgia, serif;
+    font-size: clamp(1.02rem, 2.2vw, 1.15rem);
+    line-height: 2.1rem;
+    color: var(--ink-brown);
+    min-height: 150px;
+    padding: 0.4rem 0.25rem;
+    background-image: repeating-linear-gradient(to bottom,
+            transparent 0,
+            transparent calc(2.1rem - 1px),
+            rgba(44, 34, 30, 0.12) calc(2.1rem - 1px),
+            rgba(44, 34, 30, 0.12) 2.1rem);
+    white-space: pre-line;
+}
+
+.note-footer {
+    margin-top: 1.4rem;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.note-closing {
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--ink-muted);
+}
+
+.note-signature {
+    font-family: 'Caveat', cursive;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--pine-green);
+    line-height: 1.1;
+}
+
+.note-actions {
+    margin-top: 1.6rem;
+    padding-top: 1.2rem;
+    border-top: 1px dashed rgba(44, 34, 30, 0.16);
+}
+
+/* ================= PAGE 8: ANIMATED PHOTO COLLAGE WALLPAPER ================= */
+#page-collage {
+    padding: 0;
+    overflow: hidden;
+}
+
+.collage-wallpaper {
+    position: fixed;
+    inset: -20px;
+    /* Extra bleed prevents dark edges when blurred */
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 0;
+    background: #0b1813;
+    overflow: hidden;
+    pointer-events: none;
+    filter: blur(5px) brightness(0.82);
+    /* Soft dreamy blur on the sliding photos */
+}
+
+.collage-row {
+    display: flex;
+    gap: 14px;
+    width: max-content;
+    flex: 1;
+    min-height: 0;
+    will-change: transform;
+}
+
+.collage-row.slide-left {
+    animation: slideCollageLeft 42s linear infinite;
+}
+
+.collage-row.slide-right {
+    animation: slideCollageRight 46s linear infinite;
+}
+
+.collage-tile {
+    height: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 3px solid rgba(253, 248, 239, 0.85);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+    background: #183027;
+}
+
+.collage-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Soft dark vignette so floating text stays crisp and readable */
+.collage-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(circle at center,
+            rgba(11, 24, 19, 0.35) 0%,
+            rgba(11, 24, 19, 0.72) 100%);
+    pointer-events: none;
+}
+
+/* Borderless, box-free floating text (matches your Page 1 hero style) */
+.collage-center-badge {
+    position: relative;
+    z-index: 4;
+    text-align: center;
+    padding: 1.5rem;
+    max-width: 820px;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: cardDeal 0.6s ease;
+}
+
+.collage-center-badge .eyebrow {
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.9);
+}
+
+.collage-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4.4rem);
+    color: var(--cream);
+    text-shadow: 0 6px 26px rgba(0, 0, 0, 0.9), 0 2px 10px rgba(0, 0, 0, 0.8);
+    margin-bottom: 0.6rem;
+}
+
+.collage-subtitle {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+    color: var(--gold);
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95);
+}
+
+/* Soft dark vignette so snow & center title stand out cleanly */
+.collage-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(circle at center,
+            rgba(11, 24, 19, 0.42) 0%,
+            rgba(11, 24, 19, 0.72) 100%);
+    pointer-events: none;
+}
+
+.collage-center-badge {
+    position: relative;
+    z-index: 4;
+    text-align: center;
+    padding: 2rem 2.4rem;
+    margin: 1.5rem;
+    border-radius: 22px;
+    background: rgba(15, 33, 26, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(245, 208, 118, 0.45);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    animation: cardDeal 0.6s ease;
+}
+
+.collage-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+    color: var(--cream);
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    margin-bottom: 0.5rem;
+}
+
+.collage-subtitle {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.45rem, 3vw, 1.9rem);
+    color: var(--gold);
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes slideCollageLeft {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes slideCollageRight {
+    0% {
+        transform: translateX(-50%);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+@keyframes floatTitle {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes pulseGlow {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1.12);
+        opacity: 1;
+    }
+}
+
+@keyframes eqBar {
+    0% {
+        height: 3px;
+    }
+
+    100% {
+        height: 13px;
+    }
+}
+
+@keyframes goldWhoosh {
+    0% {
+        left: -65%;
+    }
+
+    55%,
+    100% {
+        left: 135%;
+    }
+}
+
+@keyframes cardDeal {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes wobbleSad {
+
+    0%,
+    100% {
+        transform: rotate(-4deg) translateY(0);
+    }
+
+    50% {
+        transform: rotate(4deg) translateY(-5px);
+    }
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    20% {
+        transform: translateX(-8px);
+    }
+
+    40% {
+        transform: translateX(8px);
+    }
+
+    60% {
+        transform: translateX(-6px);
+    }
+
+    80% {
+        transform: translateX(6px);
+    }
+}
