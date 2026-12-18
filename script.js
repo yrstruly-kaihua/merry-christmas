@@ -9,7 +9,9 @@ const pages = {
     q3: document.getElementById("page-q3"),
     completed: document.getElementById("page-completed"),
     note: document.getElementById("page-note"),
-    collage: document.getElementById("page-collage")
+    collage: document.getElementById("page-collage"),
+    delivery: document.getElementById("page-delivery"),
+    finalMessage: document.getElementById("page-final-message")
 };
 
 const heroBgLayer = document.getElementById("hero-bg-layer");
@@ -49,28 +51,28 @@ const noBtn = document.getElementById("no-btn");
 const jokeYesBtn = document.getElementById("joke-yes-btn");
 const continueBtn = document.getElementById("continue-btn");
 const noteContinueBtn = document.getElementById("note-continue-btn");
+const proceedBtn = document.getElementById("proceed-btn");
 
-thankYouBtn.addEventListener("click", () => {
-    inviteAskBox.classList.remove("hidden");
-    inviteSadBox.classList.add("hidden");
-    goToPage(pages.invite);
-});
+if (thankYouBtn) {
+    thankYouBtn.addEventListener("click", () => {
+        if (inviteAskBox) inviteAskBox.classList.remove("hidden");
+        if (inviteSadBox) inviteSadBox.classList.add("hidden");
+        goToPage(pages.invite);
+    });
+}
 
-noBtn.addEventListener("click", () => {
-    inviteAskBox.classList.add("hidden");
-    inviteSadBox.classList.remove("hidden");
-});
+if (noBtn) {
+    noBtn.addEventListener("click", () => {
+        if (inviteAskBox) inviteAskBox.classList.add("hidden");
+        if (inviteSadBox) inviteSadBox.classList.remove("hidden");
+    });
+}
 
-yesBtn.addEventListener("click", () => goToPage(pages.q1));
-jokeYesBtn.addEventListener("click", () => goToPage(pages.q1));
-
-continueBtn.addEventListener("click", () => {
-    goToPage(pages.note);
-});
-
-noteContinueBtn.addEventListener("click", () => {
-    goToPage(pages.collage);
-});
+if (yesBtn) yesBtn.addEventListener("click", () => goToPage(pages.q1));
+if (jokeYesBtn) jokeYesBtn.addEventListener("click", () => goToPage(pages.q1));
+if (continueBtn) continueBtn.addEventListener("click", () => goToPage(pages.note));
+if (noteContinueBtn) noteContinueBtn.addEventListener("click", () => goToPage(pages.collage));
+if (proceedBtn) proceedBtn.addEventListener("click", () => goToPage(pages.delivery));
 
 // ==========================================
 // 3. 3-QUESTION QUIZ LOGIC (Page-by-Page)
@@ -108,8 +110,10 @@ document.querySelectorAll(".option-btn").forEach(btn => {
         if (choice === rule.correct) {
             btn.classList.remove("wrong");
             btn.classList.add("correct");
-            rule.feedbackEl.textContent = "Correct! ♥";
-            rule.feedbackEl.className = "quiz-feedback success";
+            if (rule.feedbackEl) {
+                rule.feedbackEl.textContent = "Correct! ♥";
+                rule.feedbackEl.className = "quiz-feedback success";
+            }
 
             parentPage.querySelectorAll(".option-btn").forEach(b => (b.disabled = true));
 
@@ -120,8 +124,10 @@ document.querySelectorAll(".option-btn").forEach(btn => {
             btn.classList.remove("wrong");
             void btn.offsetWidth;
             btn.classList.add("wrong");
-            rule.feedbackEl.textContent = rule.retryText;
-            rule.feedbackEl.className = "quiz-feedback error";
+            if (rule.feedbackEl) {
+                rule.feedbackEl.textContent = rule.retryText;
+                rule.feedbackEl.className = "quiz-feedback error";
+            }
         }
     });
 });
@@ -136,7 +142,6 @@ function buildCollageWallpaper() {
     if (!collageWallpaper) return;
     collageWallpaper.innerHTML = "";
 
-    // 3 staggered rows sliding slowly in alternating directions
     const rowConfigs = [
         { order: ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg"], direction: "slide-left" },
         { order: ["4.jpg", "5.jpg", "6.jpg", "1.jpg", "2.jpg", "3.jpg"], direction: "slide-right" },
@@ -147,7 +152,6 @@ function buildCollageWallpaper() {
         const row = document.createElement("div");
         row.className = `collage-row ${cfg.direction}`;
 
-        // Repeat the 6 photos twice per track so the infinite loop is seamless
         const repeatedList = [...cfg.order, ...cfg.order];
 
         repeatedList.forEach(fileName => {
@@ -159,7 +163,6 @@ function buildCollageWallpaper() {
             img.alt = "Our Memory";
             img.loading = "eager";
 
-            // Fallback to root folder if the user placed 1.jpg - 6.jpg outside images/
             img.addEventListener("error", () => {
                 if (!img.dataset.triedRoot) {
                     img.dataset.triedRoot = "true";
@@ -316,3 +319,91 @@ if (bgMusic && musicWidget && musicToggle && volumeSlider) {
         if (musicLabel) musicLabel.textContent = "File Not Found";
     });
 }
+
+// ==========================================
+// 8. PAGE 9 COUNTDOWN (Ends 12/30/2026)
+// ==========================================
+const targetDate = new Date("2026-12-30T23:59:59").getTime();
+
+function updateDeliveryCountdown() {
+    const daysEl = document.getElementById("cd-days");
+    const hoursEl = document.getElementById("cd-hours");
+    const minutesEl = document.getElementById("cd-minutes");
+    const secondsEl = document.getElementById("cd-seconds");
+    const noteEl = document.getElementById("delivery-note");
+
+    if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
+
+    const now = new Date().getTime();
+    const distance = targetDate - now;
+
+    if (distance <= 0) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minutesEl.textContent = "00";
+        secondsEl.textContent = "00";
+        if (noteEl) noteEl.textContent = "Your package should be here! Keep an eye out ♥";
+        return;
+    }
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    daysEl.textContent = String(days).padStart(2, "0");
+    hoursEl.textContent = String(hours).padStart(2, "0");
+    minutesEl.textContent = String(minutes).padStart(2, "0");
+    secondsEl.textContent = String(seconds).padStart(2, "0");
+}
+
+updateDeliveryCountdown();
+setInterval(updateDeliveryCountdown, 1000);
+
+// ==========================================
+// 9. "REALLY?" BUTTON & GIFT WRAP ANIMATION
+// ==========================================
+const reallyBtn = document.getElementById("really-btn");
+const giftOverlay = document.getElementById("gift-wrap-overlay");
+
+if (reallyBtn && giftOverlay) {
+    reallyBtn.addEventListener("click", () => {
+        reallyBtn.disabled = true;
+
+        // 1. Trigger the wrapping paper + ribbons + bow closing in
+        giftOverlay.classList.add("wrapping");
+
+        // 2. While screen is fully wrapped, swap Page 9 -> Page 10 behind it
+        setTimeout(() => {
+            if (pages.delivery) {
+                pages.delivery.classList.remove("active");
+                pages.delivery.style.display = "none";
+            }
+            if (pages.finalMessage) {
+                pages.finalMessage.style.display = "flex";
+                void pages.finalMessage.offsetWidth;
+                pages.finalMessage.classList.add("active");
+                currentPage = pages.finalMessage;
+            }
+        }, 1250);
+
+        // 3. Gently unwrap / fade open the gift to reveal the message
+        setTimeout(() => {
+            giftOverlay.classList.add("unwrapping");
+        }, 1550);
+
+        // 4. Clean up overlay classes after animation finishes
+        setTimeout(() => {
+            giftOverlay.classList.remove("wrapping", "unwrapping");
+        }, 2400);
+    });
+}
+
+const finalBackBtn = document.getElementById("final-back-btn");
+if (finalBackBtn) {
+    finalBackBtn.addEventListener("click", () => {
+        if (reallyBtn) reallyBtn.disabled = false;
+        goToPage(pages.delivery);
+    });
+}
+
