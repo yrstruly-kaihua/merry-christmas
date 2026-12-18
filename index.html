@@ -264,8 +264,188 @@
             <span class="eyebrow">✦ Merry Christmas ✦</span>
             <h2 class="collage-title">Ydhen Lou Halasan</h2>
             <p class="collage-subtitle">As cliche as it sounds, you're the best thing that has ever happened to me.</p>
+
+            <!-- Proceed Button to Page 9 -->
+            <div class="choice-row collage-actions">
+                <button id="proceed-btn" class="btn-festive">
+                    <span>Proceed</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M13 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
         </div>
     </section>
+
+    <!-- PAGE 9: Special Delivery Message & Countdown -->
+    <section id="page-delivery" class="page">
+        <div class="christmas-card delivery-card">
+            <div class="card-inner-stitch">
+                <div class="delivery-status-row">
+                    <span class="postmark">SPECIAL DISPATCH • DEC 2026</span>
+                    <span class="status-pill">● On The Way</span>
+                </div>
+
+                <h2 class="delivery-title">a knight in shining armour has been sent with your package!</h2>
+
+                <!-- Cute Live Countdown to 12/30/2026 -->
+                <div class="countdown-grid" id="countdown-grid">
+                    <div class="countdown-box">
+                        <span class="countdown-num" id="cd-days">00</span>
+                        <span class="countdown-label">Days</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-num" id="cd-hours">00</span>
+                        <span class="countdown-label">Hours</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-num" id="cd-minutes">00</span>
+                        <span class="countdown-label">Minutes</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-num" id="cd-seconds">00</span>
+                        <span class="countdown-label">Seconds</span>
+                    </div>
+                </div>
+
+                <p class="delivery-note" id="delivery-note">Arriving on or before December 30, 2026 ♥</p>
+
+                <!-- "Really?" Button Underneath Countdown -->
+                <div class="choice-row delivery-actions">
+                    <button id="really-btn" class="btn-festive">
+                        <span>Really?</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FULL-SCREEN CHRISTMAS GIFT WRAP ANIMATION OVERLAY -->
+    <div id="gift-wrap-overlay" class="gift-wrap-overlay" aria-hidden="true">
+        <div class="gift-half gift-left"></div>
+        <div class="gift-half gift-right"></div>
+        <div class="gift-ribbon-vertical"></div>
+        <div class="gift-ribbon-horizontal"></div>
+        <div class="gift-bow">🎀</div>
+    </div>
+
+    <!-- PAGE 10: Final Secret Message Card + Cat Wonderland -->
+    <section id="page-final-message" class="page">
+        <!-- Roaming & Flying Cats Layer (Only visible on Page 10) -->
+        <div class="cat-chaos-layer" aria-hidden="true">
+            <!-- Walking Cats across the bottom -->
+            <div class="roaming-cat walk-1">🐈</div>
+            <div class="roaming-cat walk-2">🐈‍⬛</div>
+            <div class="roaming-cat walk-3">🐱</div>
+            <div class="roaming-cat walk-4">🐈</div>
+
+            <!-- Flying / Floating Cats in the air -->
+            <div class="flying-cat fly-1">
+                <span class="cat-wing left"></span>
+                <span>🐱</span>
+                <span class="cat-wing right"></span>
+            </div>
+            <div class="flying-cat fly-2">
+                <span class="cat-wing left"></span>
+                <span>😺</span>
+                <span class="cat-wing right"></span>
+            </div>
+            <div class="flying-cat fly-3">
+                <span class="cat-wing left"></span>
+                <span>😻</span>
+                <span class="cat-wing right"></span>
+            </div>
+            <div class="flying-cat fly-4">
+                <span class="cat-wing left"></span>
+                <span>🐈</span>
+                <span class="cat-wing right"></span>
+            </div>
+        </div>
+
+        <!-- Big Cat with Speech Bubble -->
+        <div class="big-cat-host" aria-hidden="true">
+            <div class="cat-speech-bubble">Hi my love! i miss you</div>
+            <div class="big-cat-sprite">
+                <div class="big-cat-hat">
+                    <div class="big-hat-pom"></div>
+                </div>
+                <div class="big-cat-ears">
+                    <span class="ear left"></span>
+                    <span class="ear right"></span>
+                </div>
+                <div class="big-cat-head">
+                    <span class="eye left"></span>
+                    <span class="eye right"></span>
+                    <span class="blush left"></span>
+                    <span class="blush right"></span>
+                    <span class="nose"></span>
+                    <span class="whisker wl1"></span>
+                    <span class="whisker wl2"></span>
+                    <span class="whisker wr1"></span>
+                    <span class="whisker wr2"></span>
+                </div>
+                <div class="big-cat-paws">
+                    <span class="paw"></span>
+                    <span class="paw"></span>
+                </div>
+                <div class="big-cat-tail"></div>
+            </div>
+        </div>
+
+        <!-- Your Final Message Card -->
+        <div class="christmas-card center-card tilt-left cat-card">
+            <!-- Little Peeking Christmas Cat on card corner -->
+            <div class="cute-cat" aria-hidden="true">
+                <div class="cat-hat">
+                    <div class="hat-pom"></div>
+                </div>
+                <div class="cat-ears">
+                    <span class="ear left"></span>
+                    <span class="ear right"></span>
+                </div>
+                <div class="cat-head">
+                    <span class="eye left"></span>
+                    <span class="eye right"></span>
+                    <span class="blush left"></span>
+                    <span class="blush right"></span>
+                    <span class="nose"></span>
+                </div>
+                <div class="cat-paws">
+                    <span class="paw"></span>
+                    <span class="paw"></span>
+                </div>
+                <div class="cat-tail"></div>
+            </div>
+
+            <div class="card-inner-stitch">
+                <div class="card-corner-holly" aria-hidden="true">Merry Christmas, ydhen! ❤ </div>
+                <span class="card-tag">I hope that this'll put a smile on your face!</span>
+                <p class="final-secret-text">Hello my love! Merry Christmas! Haven't you heard? a knight in shining
+                    armor daw is coming over to davao to deliver
+                    a package! How i wish it could've been me >:C - but anyway jokes aside, This year has been exquisite
+                    because of you - you were the sole reason on why
+                    i get up feeling motivated each morning, why i wake up feeling excited and that's something to be
+                    happy about, because of you, you made someone
+                    more than happy to start their day just by being there. The time you've given me and the care you've
+                    shown will never be repaid — i don't know if silly little gifts
+                    or these small gestures through letters can make you happy but i know they do, i've seen the way you
+                    smile when you've read my letters.. down to the very first. I see it.
+                    well, it's getting kind of late and i've said that i will sleep early, but you know i am not wasting
+                    my time — I love you, Happy Christmas! my lovely girl, you mean the world to me.</p>
+
+                <div class="choice-row">
+                    <button id="final-back-btn" class="btn-paper">
+                        ← Go back
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
 
     <script src="script.js"></script>
 </body>
